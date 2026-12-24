@@ -1,7 +1,7 @@
 const D=window.DATA,H=document.documentElement.dataset,R=H.root,$=(s)=>document.querySelector(s);
 const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a))x==="on"?e.addEventListener("click",v):v!=null&&e.setAttribute(x,v);e.append(...k.flat().filter(v=>v!=null&&v!==false));return e};
 const num=(n)=>n==null?"–":Intl.NumberFormat("en",{notation:"compact",maximumFractionDigits:1}).format(n);
-const V={make:"Make it now",maybe:"Maybe",wait:"Too early",skip:"Too late"},SPAN={day:"Today",week:"This week",month:"This month",year:"This year"},DAYS={day:1,week:7,month:31,year:365};
+const V={make:"Make it now",maybe:"Maybe",wait:"Too early",skip:"Too late"},SPAN={day:"Today",week:"This week",month:"This month",year:"This year",all:"All time"},DAYS={day:1,week:7,month:31,year:365};
 const STATE={open:["Room to join","good"],owned:["One game owns it","bad"],crowded:["Too crowded","mid"]};
 const slug=(s)=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),yt=(q)=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);
 const to=(p)=>R+p+"/index.html",memeUrl=(m)=>to("meme/"+slug(m.name)),nicheUrl=(n)=>to("niche/"+slug(n.name));
@@ -15,16 +15,16 @@ const games=(n)=>n>=40?"40+ games":n===1?"1 game":`${n} games`,tag=(m)=>el("span
 const rival=(v)=>el("span",{class:"tag "+({Low:"good",Medium:"mid",High:"bad"})[v]},v);
 const trend=(t)=>el("span",{class:t==="Rising"?"up":t==="Fading"?"down":""},({Rising:"↑ ",Fading:"↓ ",Steady:"→ "}[t]??"")+t);
 const nname=(n)=>n.kind==="word"?`"${n.name[0].toUpperCase()+n.name.slice(1)}" games`:n.name;
-let span="week",gspan="month",only="all";
+let span="all",gspan="month",only="all";
 const seen=(m,s=span)=>m.spans[s]?.views??null,byViews=(a,b)=>(seen(b)??-1)-(seen(a)??-1);
 const keep=()=>{const y=scrollY,x=[...document.querySelectorAll(".strip")].map(s=>s.scrollLeft);draw();document.querySelectorAll(".strip").forEach((s,i)=>s.scrollLeft=x[i]??0);scrollTo(0,y)};
-const seg=(cur,set)=>el("div",{class:"seg",role:"group","aria-label":"Time"},Object.entries(SPAN).map(([k,t])=>el("button",{type:"button","aria-pressed":String(cur===k),on:()=>{set(k);keep()}},t)));
-const segM=()=>seg(span,k=>{span=k}),segG=()=>seg(gspan,k=>{gspan=k});
+const seg=(cur,set,keys=Object.keys(SPAN))=>el("div",{class:"seg wrapseg",role:"group","aria-label":"Time"},keys.map(k=>[k,SPAN[k]]).map(([k,t])=>el("button",{type:"button","aria-pressed":String(cur===k),on:()=>{set(k);keep()}},t)));
+const segM=()=>seg(span,k=>{span=k}),segG=()=>seg(gspan,k=>{gspan=k},Object.keys(DAYS));
 const head=(h,p,...x)=>el("div",{class:"top"},el("div",{},el("h2",{},h),p?el("p",{class:"dim"},p):null),...x);
 const more=(p,t)=>el("a",{class:"link",href:to(p)},t);
 const page=(h,p)=>el("div",{class:"pagehead"},el("h1",{},h),el("p",{},p)),wrap=(...k)=>el("div",{class:"wrap"},...k),sec=(...k)=>el("section",{class:"s"},...k);
 const fact=(k,v)=>el("div",{},el("dt",{},k),el("dd",{},v));
-const facts=(m)=>el("dl",{class:"facts"},fact("Views this week",num(m.views)),fact("Trend",trend(m.trend)),fact("Games made",games(m.count)),fact("Competition",rival(m.rivals)));
+const facts=(m)=>el("dl",{class:"facts"},fact("Views all time",num(seen(m,"all"))),fact("Views this week",num(m.views)),fact("Trend",trend(m.trend)),fact("Games made",games(m.count)),fact("Competition",rival(m.rivals)));
 function rows(list){const max=Math.max(1000,...D.memes.map(m=>seen(m)??0));
  return el("div",{class:"table"},el("div",{class:"row head"},["#","","Meme","How trendy","Games made","Competition","Verdict"].map(t=>el("span",{},t))),
  list.map((m,i)=>{const v=seen(m),hot=v?Math.min(100,Math.max(1,Math.round(100*(Math.log10(1+v)-2)/(Math.log10(1+max)-2)))):0;
@@ -57,14 +57,14 @@ const why=(m=PM,n=PN)=>el("ul",{class:"why"},m?el("li",{},el("b",{},m.verdict===
  el("li",{},el("b",{},"No game owns it. "),`The biggest one has ${n.share}% of the players.`));
 const icons4=(n)=>el("div",{class:"icons4"},n.all.slice(0,4).map(icon));
 function hero(){if(!P)return wrap(page("What Roblox game should you make right now?","Nothing has both demand and room today. Check back after the next update."));const mm=D.memes.filter(m=>(m.verdict==="make"||m.verdict==="maybe")&&m!==PM).slice(0,1),nn=of("open").filter(n=>n!==PN).slice(0,1);
- const mc=(m,t)=>el("a",{href:memeUrl(m)},el("div",{class:"clip"},pic(m)),el("div",{},el("div",{class:"dim"},t),el("h3",{},m.name),el("div",{class:"dim"},`${num(m.views)} views this week · ${games(m.count)}`)));
+ const mc=(m,t)=>el("a",{href:memeUrl(m)},el("div",{class:"clip"},pic(m)),el("div",{},el("div",{class:"dim"},t),el("h3",{},m.name),el("div",{class:"dim"},`${num(seen(m,"all"))} views · ${games(m.count)}`)));
  const nc=(n,t)=>el("a",{href:nicheUrl(n)},icons4(n),el("div",{},el("div",{class:"dim"},t),el("h3",{class:"nm"},nname(n)),el("div",{class:"dim"},`${n.games} top games, ${n.fresh} new · ${num(n.players)} playing`)));
  return el("div",{class:"hero"},wrap(el("h1",{},"What Roblox game should you make right now?"),el("p",{class:"sub"},"One pick from the memes people watch and the niches that still have room."),
   el("div",{class:"now"},el("article",{class:"pick"},el("a",{href:to("pick"),"aria-label":P.title},PM?pic(PM):icons4(PN)),el("div",{class:"in"},el("span",{class:"tag make"},"Our pick"),el("h2",{},P.title),el("p",{},P.pitch),why(),el("div",{class:"btns"},el("a",{class:"btn",href:to("pick")},"See the full plan"),el("a",{class:"btn alt",href:to("pick")+"#mix"},"Pick my own")))),
    el("div",{class:"next"},PM?mc(PM,"Best meme"):null,nc(PN,"Best niche"),mm.map(m=>mc(m,"Next best meme")),nn.map(n=>nc(n,"Next best niche"))))))}
 const views={
  home:()=>[hero(),wrap(
-  sec(head("Memes people are watching","Views on videos posted in the time you pick.",segM()),rows([...D.memes].sort(byViews).slice(0,6)),el("p",{style:"margin-top:16px"},more("memes","See all memes"))),
+  sec(head("Memes people are watching","All time adds TikTok hashtag views to YouTube. Other times count YouTube videos and Shorts posted then.",segM()),rows([...D.memes].sort(byViews).slice(0,6)),el("p",{style:"margin-top:16px"},more("memes","See all memes"))),
   sec(head("Niches with room to join","Mostly new games, and no single game holds more than half of the players.",more("niches","See all niches")),el("div",{class:"two"},of("open").slice(0,2).map(n=>niche(n,4)))),
   sec(head("New Roblox games blowing up","Made in the time you pick, with the most players right now.",segG()),newGames(4),el("p",{style:"margin-top:16px"},more("games","See more new games"))),
   sec(head("Too late to join","The good spots are taken, or people already moved on.",more("too-late","See the full list")),el("div",{class:"grid"},D.memes.filter(m=>m.verdict==="skip").slice(0,4).map(late))))],
@@ -73,7 +73,7 @@ const views={
   const set=(c)=>{cur={...cur,...c};history.replaceState(null,"",pickUrl(cur.meme,cur.niche));keep()};
   const opt=(on,press,...k)=>el("button",{type:"button",class:"opt","aria-pressed":String(on),on:press},...k);
   const mix=el("div",{class:"panel",id:"mix"},
-   el("h3",{class:"step"},"1. Pick a meme"),el("div",{class:"opts strip"},goodMemes.map(x=>opt(cur.meme===x.name,()=>set({meme:x.name}),pic(x),el("span",{},el("b",{class:"cap"},x.name),el("span",{class:"dim"},`${num(x.views)} views, ${games(x.count)}`)))),opt(cur.meme===null,()=>set({meme:null}),el("div",{class:"pic word"},"No meme"),el("span",{},el("b",{},"No meme"),el("span",{class:"dim"},"Just the niche")))),
+   el("h3",{class:"step"},"1. Pick a meme"),el("div",{class:"opts strip"},goodMemes.map(x=>opt(cur.meme===x.name,()=>set({meme:x.name}),pic(x),el("span",{},el("b",{class:"cap"},x.name),el("span",{class:"dim"},`${num(seen(x,"all"))} views, ${games(x.count)}`)))),opt(cur.meme===null,()=>set({meme:null}),el("div",{class:"pic word"},"No meme"),el("span",{},el("b",{},"No meme"),el("span",{class:"dim"},"Just the niche")))),
    el("h3",{class:"step"},"2. Pick a niche"),el("div",{class:"opts strip"},room.map(x=>opt(cur.niche===x.name,()=>set({niche:x.name}),icons4(x),el("span",{},el("b",{class:"nm"},nname(x)),el("span",{class:"dim"},`${x.fresh} of ${x.games} new, top game ${x.share}%`))))));
   const on=isSaved(cur),save=el("button",{type:"button",class:"btn"+(on?" alt":""),"aria-pressed":String(on),on:()=>{const l=saved().filter(x=>!(x.meme===cur.meme&&x.niche===cur.niche));if(!on)l.unshift({...cur,...p});if(!store(l))alert("This browser is blocking saves. Copy the link instead.");keep()}},on?"Saved. Remove it":"Save this pick");
   const plan=p?el("div",{class:"plan"},el("div",{},el("div",{class:"btns"},ours?el("span",{class:"tag make"},"Our pick"):null,el("span",{class:"tag "+b[0]},b[1])),el("h2",{class:"ptitle"},p.title),el("p",{class:"pitch"},p.pitch),why(m,n),el("div",{class:"btns"},save,ours?null:el("button",{type:"button",class:"btn alt",on:()=>set({...D.pick})},"Back to our pick")),el("p",{class:"dim",style:"margin-top:14px"},m?.person?"This meme may use a real person. Make your own character and name.":"A bet, not a promise. Use your own character, name and art.")),
@@ -82,7 +82,7 @@ const views={
    el("div",{style:"height:26px"}),mix,el("div",{style:"height:34px"}),plan,
    sec(head("Games you would compete with","Play these first. Yours must do one thing better."),el("div",{class:"two"},niche(n,8),m?el("div",{},el("a",{class:"card",href:memeUrl(m)},pic(m),el("div",{class:"in"},tag(m),el("h3",{},m.name),el("p",{},m.what),facts(m)))):null)))]},
  memes:()=>{const l=D.memes.filter(m=>only==="all"||m.verdict===only).sort(byViews);
-  return[wrap(page("Meme rankings","Views on videos posted in the time you pick, how many Roblox games exist, and if you should join."),sec(el("div",{class:"top"},segM(),el("div",{class:"seg wrapseg",role:"group","aria-label":"Verdict"},[["all","All"],...Object.entries(V)].map(([k,t])=>el("button",{type:"button","aria-pressed":String(only===k),on:()=>{only=k;keep()}},`${t} (${k==="all"?D.memes.length:D.memes.filter(m=>m.verdict===k).length})`)))),l.length?rows(l):el("p",{class:"empty"},"No meme has this verdict right now.")))]},
+  return[wrap(page("Meme rankings","Views, how many Roblox games exist, and if you should join. X and Instagram are not counted."),sec(el("div",{class:"top"},segM(),el("div",{class:"seg wrapseg",role:"group","aria-label":"Verdict"},[["all","All"],...Object.entries(V)].map(([k,t])=>el("button",{type:"button","aria-pressed":String(only===k),on:()=>{only=k;keep()}},`${t} (${k==="all"?D.memes.length:D.memes.filter(m=>m.verdict===k).length})`)))),l.length?rows(l):el("p",{class:"empty"},"No meme has this verdict right now.")))]},
  niches:()=>[wrap(page("Roblox niches",`Every niche below is made of real games from the ${D.scanned} on the Roblox charts. Tap a game to open it on Roblox.`),
   sec(head("Room to join","10 top games or fewer, at least half are new, and no game holds more than half of the players. Best one first."),of("open").length?el("div",{class:"two"},of("open").map(n=>niche(n))):el("p",{class:"empty"},"No niche passes all the rules right now.")),
   sec(head("One game owns it","The biggest game holds more than half of the players. Hard to win."),el("div",{class:"two"},of("owned").map(n=>niche(n,4)))),
@@ -92,9 +92,9 @@ const views={
  how:()=>[wrap(page("How it works","The same simple rules for every meme and niche. They are a rule of thumb, not a promise."),
   sec(head("Meme verdicts"),el("div",{class:"how"},[["make","100K+ views this week, players search it on Roblox, 10 games or fewer, and new ones exist."],["maybe","Good views, but some strong games exist or Roblox players are not searching for it yet."],["wait","Under 10K views this week. Not enough people care yet."],["skip","Over 20 games or 10K players already, no new game on it, or views already dropped."]].map(([k,t])=>el("div",{class:"panel"},el("span",{class:"tag "+k},V[k]),el("p",{},t))))),
   sec(head("Niche verdicts"),el("div",{class:"how"},[["open","10 top games or fewer, at least half made in the last 45 days, and no game over half of the players."],["owned","One game holds more than half of the players."],["crowded","8 or more top games and few new ones."]].map(([k,t])=>el("div",{class:"panel"},stag({state:k}),el("p",{},t))))),
-  sec(head("Where the numbers come from"),el("div",{class:"panel"},el("p",{},"Views add up the top YouTube videos found for each meme, by the date each video was posted. Real totals are higher, and trend arrows can change between updates."),el("p",{style:"margin-top:10px"},"Game counts and players come from Roblox search and the Roblox charts. Small games can be missed. Game ideas are written by AI from these numbers."))))],
+  sec(head("Where the numbers come from"),el("div",{class:"panel"},el("p",{},"YouTube views add up every video and Short found across many search pages. All time also adds the biggest TikTok hashtag. X and Instagram give no free totals, so real numbers are higher. Trend arrows can change between updates."),el("p",{style:"margin-top:10px"},"Game counts and players come from Roblox search and the Roblox charts. Small games can be missed. Game ideas are written by AI from these numbers."))))],
  meme:()=>{const m=D.memes.find(x=>slug(x.name)===H.item);if(!m)return views.missing();
-  return[wrap(el("p",{style:"padding-top:24px"},more("memes","← All memes")),el("div",{class:"detail"},el("div",{},pic(m),el("div",{class:"spans"},Object.entries(SPAN).map(([k,t])=>el("div",{},el("span",{class:"dim"},t),el("b",{},num(seen(m,k))),el("span",{class:"dim"},"views"))))),
+  return[wrap(el("p",{style:"padding-top:24px"},more("memes","← All memes")),el("div",{class:"detail"},el("div",{},pic(m),el("div",{class:"spans"},Object.entries(SPAN).map(([k,t])=>el("div",{},el("span",{class:"dim"},t),el("b",{},num(seen(m,k))),el("span",{class:"dim"},"views"))))),el("p",{class:"dim"},`All time: ${m.tiktok?`${num(m.tiktok.views)} on TikTok (#${m.tiktok.tag}) plus `:""}${num(m.youtube)} on YouTube videos and Shorts. A floor, not the full internet: X and Instagram are not counted.`),
   el("div",{},tag(m),el("h1",{},m.name),el("p",{class:"big"},m.why),facts(m),m.idea&&m.verdict!=="skip"?el("p",{},el("b",{},"Game idea: "),m.idea):null,m.verdict!=="skip"?el("p",{class:"dim"},m.person?"This meme may use a real person. Make your own character and name.":"Make your own characters and name. Do not copy the original."):null,el("p",{},el("b",{},"The meme: "),m.what),el("p",{class:"dim"},m.searched?"Players search for it on Roblox.":"Players do not search for it on Roblox yet."),
    el("div",{class:"btns",style:"margin-top:18px"},goodMemes.includes(m)?el("a",{class:"btn",href:pickUrl(m.name,D.pick?.niche??room[0].name)},"Make a game on it"):null,ext(yt(m.name),{class:"btn"+(goodMemes.includes(m)?" alt":"")},"Search on YouTube"),/^https:\/\//.test(m.url)?ext(m.url,{class:"btn alt"},"Meme history"):null))),
   sec(head("Games made on it",m.count?`${games(m.count)}, ${num(m.players)} playing now.${m.games.length&&m.players>100?` The biggest has ${Math.min(100,Math.round(100*m.games[0].players/m.players))}% of the players.`:""}`:"No game found yet. You could be first."),el("div",{class:"games"},m.games.map(g=>ext(place(g),{class:"game"},icon(g),el("div",{},el("b",{},g.name),el("div",{class:"dim"},num(g.players)+" playing")))))))]},
