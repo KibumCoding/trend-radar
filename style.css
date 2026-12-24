@@ -39,3 +39,12 @@ footer{margin-top:64px;border-top:1px solid var(--line);background:var(--card);p
 nav a[aria-current]{background:var(--waitbg);color:var(--blue)}.next a.tall{grid-template-columns:104px minmax(0,1fr)}.icons4{display:grid;grid-template-columns:1fr 1fr;gap:3px;border-radius:8px;overflow:hidden}.icons4 img,.icons4 .ph{width:100%;aspect-ratio:16/11;object-fit:cover;display:block;background:var(--line)}
 @media(max-width:1000px){header .wrap{flex-wrap:wrap;height:auto;padding-top:10px;gap:10px 16px}nav{display:flex;order:3;width:100%;overflow-x:auto;padding-bottom:8px}nav a{white-space:nowrap}.two{grid-template-columns:1fr}html{scroll-padding-top:120px}}
 @media(max-width:600px){.pagehead h1{font-size:32px}.pagehead{padding-top:28px}}
+
+/* ---- picker ---- */
+button.btn{font:inherit;font-weight:700;border:0;cursor:pointer}.cap{text-transform:capitalize}.plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}.ptitle{font-size:38px;margin:12px 0 8px}.pitch{font-size:18px}.step{margin:22px 0 12px;text-transform:none}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.opt{font:inherit;color:inherit;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:13px;padding:8px;cursor:pointer;display:flex;flex-direction:column;gap:8px}.opt .pic{border-radius:7px}.opt b,.opt .dim{display:block}.opt b{line-height:1.25}.opt:hover{border-color:#9db9ee}.opt[aria-pressed=true]{border-color:var(--blue);background:#eef4ff}.opt .icons4{width:100%}.opt .icons4 img,.opt .icons4 .ph{aspect-ratio:16/9}
+.mine{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px;display:grid;gap:4px;justify-items:start;align-content:start}.textbtn{font:inherit;font-weight:700;color:var(--blue);background:none;border:0;padding:6px 0;cursor:pointer}
+@media(max-width:1000px){.plan{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.opts{grid-template-columns:1fr 1fr}.ptitle{font-size:30px}.wrapseg{flex-wrap:wrap}.wrapseg button{flex:1 0 30%}.panel{padding:16px}}
+.strip{grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}.strip .opt{font-size:14px;padding:6px}.strip .dim{font-size:12.5px;line-height:1.35}#mix .step:first-child{margin-top:0}#mix{padding:20px}
+@media(max-width:1100px){.strip{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:148px;overflow-x:auto;padding-bottom:8px}}
